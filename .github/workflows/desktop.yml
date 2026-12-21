@@ -1,0 +1,46 @@
+name: Apps de desktop (Linux e Windows)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            alvo: linux
+            arquivos: |
+              dist/*.AppImage
+              dist/*.deb
+          - os: windows-latest
+            alvo: windows
+            arquivos: |
+              dist/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar o app
+        run: npm run desktop:${{ matrix.alvo }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autenticador-${{ matrix.alvo }}
+          path: ${{ matrix.arquivos }}

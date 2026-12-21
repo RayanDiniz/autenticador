@@ -1,0 +1,75 @@
+name: AAB para a Play Store
+
+# Roda só quando você manda: Actions → "AAB para a Play Store" → Run workflow.
+# Precisa dos secrets da chave de envio (veja docs/PLAY-STORE.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Conferir os secrets da chave de envio
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          faltando=""
+          for nome in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!nome}" ] || faltando="$faltando $nome"
+          done
+          if [ -n "$faltando" ]; then
+            echo "::error::Faltam os secrets:$faltando. Veja docs/PLAY-STORE.md."
+            exit 1
+          fi
+
+      - name: Montar a chave de envio
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/chave-envio.jks"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Copiar o site para o projeto Android
+        run: npm run android:sync
+
+      - name: Gerar o AAB assinado
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/chave-envio.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/autenticador-${{ github.run_number }}.aab"
+
+      - name: Apagar a chave da máquina
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave-envio.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autenticador-play-store-aab
+          path: autenticador-${{ github.run_number }}.aab
+          retention-days: 30

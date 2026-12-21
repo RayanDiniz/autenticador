@@ -1,0 +1,182 @@
+/* Padrão visual dos apps simples da ZinidTech (v1, 2026-12-19).
+   Base: tokens da marca (RayanDiniz/zinidtech, packages/ui/tokens) e o app da calculadora.
+   Copie este arquivo para o app; não edite aqui as cores de um app só. Veja PADRAO-VISUAL.md. */
+
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../fontes/Inter-Regular.otf") format("opentype"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../fontes/Inter-SemiBold.otf") format("opentype"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("../fontes/Inter-Bold.otf") format("opentype"); }
+
+:root {
+  /* Marca */
+  --zt-vermelho: #E32636;          /* destaque: botão principal, item ativo, um detalhe por tela */
+  --zt-vermelho-escuro: #C91D2B;   /* vermelho pressionado */
+  --zt-vermelho-suave: rgba(227, 38, 54, 0.14); /* fundo de item selecionado */
+
+  /* Fundos (do mais fundo ao mais alto) */
+  --zt-fundo: #101114;             /* fundo da tela */
+  --zt-painel: #17181D;            /* barras, cartões, campos */
+  --zt-superficie: #202127;        /* botões secundários, itens de lista */
+  --zt-superficie-alta: #2A2B32;   /* hover, item pressionado */
+  --zt-borda: #303139;
+
+  /* Texto */
+  --zt-texto: #FFFFFF;
+  --zt-texto-apoio: #A1A1AA;
+  --zt-texto-fraco: #71717A;       /* só para dicas e placeholders */
+
+  /* Estados (proposta para os apps; ainda não oficial na marca) */
+  --zt-sucesso: #22C55E;
+  --zt-alerta: #F59E0B;
+  --zt-erro: #F87171;              /* erro diferente do vermelho da marca */
+  --zt-info: #60A5FA;
+
+  /* Tipografia */
+  --zt-fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --zt-fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --zt-texto-xs: 12px;   /* legenda */
+  --zt-texto-sm: 14px;   /* apoio, rótulos */
+  --zt-texto-md: 16px;   /* corpo (mínimo para campos, evita zoom no celular) */
+  --zt-texto-lg: 20px;   /* título de item, título da barra */
+  --zt-texto-xl: 28px;   /* título de tela */
+
+  /* Espaço (base 4px) */
+  --zt-esp-1: 4px; --zt-esp-2: 8px; --zt-esp-3: 12px; --zt-esp-4: 16px;
+  --zt-esp-6: 24px; --zt-esp-8: 32px; --zt-esp-12: 48px;
+
+  /* Raios */
+  --zt-raio-sm: 8px;     /* campos, etiquetas */
+  --zt-raio-md: 12px;    /* cartões, itens */
+  --zt-raio-lg: 18px;    /* botões grandes, teclas */
+  --zt-raio-total: 999px;
+
+  /* Toque e movimento */
+  --zt-alvo: 48px;       /* área mínima de toque */
+  --zt-transicao: 150ms ease;
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--zt-fundo);
+  color: var(--zt-texto);
+  font-family: var(--zt-fonte);
+  font-size: var(--zt-texto-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--zt-texto); outline-offset: 2px; }
+::selection { background: var(--zt-vermelho); color: var(--zt-texto); }
+[hidden] { display: none !important; }
+* { scrollbar-width: thin; scrollbar-color: var(--zt-borda) transparent; }
+
+/* ---------- Estrutura de tela ---------- */
+.zt-app { display: flex; flex-direction: column; height: 100%; max-width: 760px; margin: 0 auto; }
+.zt-barra {
+  display: flex; align-items: center; gap: var(--zt-esp-2);
+  min-height: 56px; padding: var(--zt-esp-2) var(--zt-esp-4);
+  background: var(--zt-fundo);
+}
+.zt-barra h1 { flex: 1; margin: 0; font-size: var(--zt-texto-xl); font-weight: 700; letter-spacing: -0.01em; }
+.zt-barra h1 .zt-ponto { color: var(--zt-vermelho); }
+.zt-conteudo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--zt-esp-4) 96px; }
+
+/* ---------- Botões ---------- */
+.zt-botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--zt-esp-2);
+  min-height: var(--zt-alvo); padding: 0 var(--zt-esp-6);
+  border: 0; border-radius: var(--zt-raio-lg);
+  background: var(--zt-superficie); color: var(--zt-texto);
+  font-weight: 600; cursor: pointer; transition: background var(--zt-transicao), transform var(--zt-transicao);
+}
+.zt-botao:hover { background: var(--zt-superficie-alta); }
+.zt-botao:active { transform: scale(0.97); }
+.zt-botao--principal { background: var(--zt-vermelho); }
+.zt-botao--principal:hover { background: var(--zt-vermelho-escuro); }
+.zt-botao--texto { background: transparent; color: var(--zt-texto-apoio); padding: 0 var(--zt-esp-3); }
+.zt-botao--texto:hover { background: var(--zt-superficie); color: var(--zt-texto); }
+.zt-icone-botao {
+  display: inline-grid; place-items: center; width: var(--zt-alvo); height: var(--zt-alvo);
+  border: 0; border-radius: var(--zt-raio-total); background: transparent; color: var(--zt-texto-apoio); cursor: pointer;
+}
+.zt-icone-botao:hover { background: var(--zt-superficie); color: var(--zt-texto); }
+.zt-icone-botao svg, .zt-botao svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zt-fab {
+  position: fixed; right: max(var(--zt-esp-6), env(safe-area-inset-right)); bottom: max(var(--zt-esp-6), env(safe-area-inset-bottom));
+  width: 60px; height: 60px; border: 0; border-radius: var(--zt-raio-lg);
+  background: var(--zt-vermelho); color: var(--zt-texto); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); transition: background var(--zt-transicao), transform var(--zt-transicao);
+}
+.zt-fab:hover { background: var(--zt-vermelho-escuro); }
+.zt-fab:active { transform: scale(0.94); }
+.zt-fab svg { width: 28px; height: 28px; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+
+/* ---------- Campos ---------- */
+.zt-campo {
+  width: 100%; min-height: var(--zt-alvo); padding: var(--zt-esp-3) var(--zt-esp-4);
+  background: var(--zt-painel); border: 1px solid var(--zt-borda); border-radius: var(--zt-raio-sm);
+  font-size: var(--zt-texto-md); outline: none; transition: border-color var(--zt-transicao);
+}
+.zt-campo::placeholder { color: var(--zt-texto-fraco); }
+.zt-campo:focus { border-color: var(--zt-texto-apoio); }
+.zt-busca { position: relative; }
+.zt-busca .zt-campo { padding-left: 44px; border-radius: var(--zt-raio-total); background: var(--zt-painel); border-color: transparent; }
+.zt-busca svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; stroke: var(--zt-texto-fraco); fill: none; stroke-width: 2; }
+
+/* ---------- Listas e cartões ---------- */
+.zt-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--zt-esp-2); }
+.zt-cartao {
+  background: var(--zt-painel); border: 1px solid transparent; border-radius: var(--zt-raio-md);
+  padding: var(--zt-esp-4); transition: background var(--zt-transicao), border-color var(--zt-transicao);
+}
+.zt-cartao:hover { border-color: var(--zt-borda); }
+.zt-cartao--ativo { border-color: var(--zt-vermelho); background: var(--zt-vermelho-suave); }
+.zt-rotulo { font-size: var(--zt-texto-sm); color: var(--zt-texto-apoio); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin: var(--zt-esp-6) 0 var(--zt-esp-2); }
+.zt-apoio { color: var(--zt-texto-apoio); font-size: var(--zt-texto-sm); }
+.zt-etiqueta {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--zt-raio-total);
+  background: var(--zt-superficie); color: var(--zt-texto-apoio); font-size: var(--zt-texto-xs); font-weight: 600;
+}
+.zt-etiqueta--destaque { background: var(--zt-vermelho-suave); color: #FF8A94; }
+
+/* Caixa de marcar (tarefas) */
+.zt-check {
+  appearance: none; flex: 0 0 auto; width: 26px; height: 26px; margin: 0; cursor: pointer;
+  border: 2px solid var(--zt-texto-apoio); border-radius: 8px; display: grid; place-items: center;
+  transition: background var(--zt-transicao), border-color var(--zt-transicao);
+}
+.zt-check:checked { background: var(--zt-vermelho); border-color: var(--zt-vermelho); }
+.zt-check:checked::after { content: ""; width: 7px; height: 13px; border: solid var(--zt-texto); border-width: 0 3px 3px 0; rotate: 45deg; translate: 0 -2px; }
+
+/* ---------- Estado vazio ---------- */
+.zt-vazio { text-align: center; color: var(--zt-texto-apoio); padding: var(--zt-esp-12) var(--zt-esp-6); }
+.zt-vazio img { width: 96px; height: 96px; margin-bottom: var(--zt-esp-4); opacity: 0.9; }
+.zt-vazio strong { display: block; color: var(--zt-texto); font-size: var(--zt-texto-lg); margin-bottom: var(--zt-esp-1); }
+
+/* ---------- Folha (editor/formulário que sobe por cima) ---------- */
+.zt-folha {
+  position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+  background: var(--zt-fundo); animation: zt-subir 180ms ease;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+@keyframes zt-subir { from { transform: translateY(16px); opacity: 0; } }
+
+/* ---------- Aviso com desfazer ---------- */
+/* Fica à esquerda, para não cobrir o botão flutuante no celular; centraliza em telas largas. */
+.zt-aviso {
+  position: fixed; left: max(var(--zt-esp-4), env(safe-area-inset-left)); bottom: calc(var(--zt-esp-6) + 6px + env(safe-area-inset-bottom)); z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--zt-esp-4); max-width: calc(100% - 112px);
+  padding: var(--zt-esp-2) var(--zt-esp-2) var(--zt-esp-2) var(--zt-esp-4);
+  background: var(--zt-superficie-alta); border-radius: var(--zt-raio-md); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.zt-aviso span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 640px) { .zt-aviso { left: 50%; translate: -50% 0; max-width: 480px; } }
+.zt-aviso button { background: none; border: 0; color: var(--zt-texto); font-weight: 700; min-height: 40px; padding: 0 var(--zt-esp-3); border-radius: var(--zt-raio-sm); cursor: pointer; }
+.zt-aviso button:hover { background: var(--zt-superficie); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
