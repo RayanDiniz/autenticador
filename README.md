@@ -26,7 +26,7 @@ e as versões antigas continuam na **[lista de versões](https://github.com/Raya
 
 | Plataforma | Download |
 |---|---|
-| 🌐 Web | quando o site for criado na Netlify (o navegador só libera a câmera e a cifra em páginas `https`) |
+| 🌐 Web | [atendimentoelo.netlify.app](https://atendimentoelo.netlify.app), depois do merge desta versão |
 | 🤖 Android | [Autenticador-Android.apk](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Android.apk) |
 | 🪟 Windows | [Instalador](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Windows-Instalador.exe) · [Portátil, sem instalar](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Windows-Portatil.exe) |
 | 🐧 Linux | [AppImage](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Linux.AppImage) · [.deb (Debian, Ubuntu, Mint)](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Linux.deb) |

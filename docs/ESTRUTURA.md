@@ -40,7 +40,7 @@ autenticador/
 
 | Plataforma | Como funciona | Comando |
 |---|---|---|
-| Site | A Netlify publica `web/` (ver `netlify.toml`) quando o site for criado | automático a cada push na `main` |
+| Site | A Netlify publica `web/` no site `atendimentoelo` (ver `netlify.toml`) | automático a cada push na `main` |
 | Android | O Capacitor copia `web/` para dentro do app | `npm run android:sync` e `npm run android:apk` |
 | Linux | O Electron abre `web/index.html` numa janela | `npm run desktop` e `npm run desktop:linux` |
 | Windows | O mesmo app do Electron, empacotado para Windows | `npm run desktop:windows` |

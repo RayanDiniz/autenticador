@@ -35,7 +35,7 @@ Cada execução tem um número maior, e ele vira o `versionCode` (a Play Store n
 
 1. **Criar app**: nome "Autenticador ZinidTech", idioma Português (Brasil), tipo App, Gratuito, e as declarações que o próprio Console pede.
 2. No painel, em **Configurar o app**:
-   - **Política de privacidade**: o endereço da página `web/politica-de-privacidade.html` publicada. Este app ainda não tem site: crie um site na Netlify ligado a este repositório (o `netlify.toml` já publica só a pasta `web/`), por exemplo `autenticador-zinidtech`, e use https://autenticador-zinidtech.netlify.app/politica-de-privacidade.html.
+   - **Política de privacidade**: o endereço da página `web/politica-de-privacidade.html` publicada. O site é o `atendimentoelo` da Netlify, que publica a pasta `web/` depois do merge: use https://atendimentoelo.netlify.app/politica-de-privacidade.html (ou o novo endereço, se o site for renomeado).
    - **Acesso ao app**: tudo disponível sem login.
    - **Anúncios**: não tem anúncios.
    - **Classificação do conteúdo**: responda o questionário (sem violência, sexo, apostas ou compras).

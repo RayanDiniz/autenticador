@@ -37,7 +37,7 @@ O ícone e o destaque são gerados por `npm run loja:imagens`. As capturas foram
 com contas de exemplo (chaves de teste dos RFCs, não de contas reais).
 
 **Política de privacidade:** arquivo `web/politica-de-privacidade.html`. A Play Store pede um endereço público: depois de criar o site na Netlify
-(veja `docs/PLAY-STORE.md`), use https://autenticador-zinidtech.netlify.app/politica-de-privacidade.html.
+(veja `docs/PLAY-STORE.md`), use https://atendimentoelo.netlify.app/politica-de-privacidade.html (ou o novo endereço, se o site for renomeado).
 
 **Segurança dos dados:** o app não coleta nem compartilha dados. Ele pede a câmera, e o Console pergunta por ela: explique que a câmera
 é usada só para ler o QR code de configuração, com tudo processado no aparelho.

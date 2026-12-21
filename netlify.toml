@@ -1,6 +1,12 @@
-# Site do app Autenticador (autenticador-zinidtech.netlify.app, quando o site for criado): publica só a pasta web/.
+# Site do app Autenticador (atendimentoelo.netlify.app, o site do antigo script de atendimento): publica só a pasta web/.
+# O comando abaixo substitui o build do app React antigo, que ainda está no painel da Netlify. O site não tem etapa de build.
 [build]
   publish = "web"
+  command = "echo 'Sem etapa de build: publica a pasta web/'"
+
+[build.environment]
+  # O Electron e o Capacitor só servem para os apps; no site, não precisa baixar o Electron.
+  ELECTRON_SKIP_BINARY_DOWNLOAD = "1"
 
 [[headers]]
   for = "/*"
