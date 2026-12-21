@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Autenticador</string>
+    <string name="title_activity_main">Autenticador</string>
+    <string name="package_name">com.rayandiniz.autenticador</string>
+    <string name="custom_url_scheme">com.rayandiniz.autenticador</string>
+</resources>

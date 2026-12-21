@@ -1,0 +1,140 @@
+name: Versão oficial (downloads)
+
+# Cria uma versão oficial em Releases com os instaláveis de Windows, Linux e Android.
+# Roda só quando você manda: Actions → "Versão oficial (downloads)" → Run workflow → número da versão.
+# Cada versão fica guardada em Releases; a mais nova aparece como "Latest".
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Número da versão, no formato 1.2.3"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - name: Conferir o número da versão
+        id: versao
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          VERSAO="${VERSAO#v}"
+          if ! [[ "$VERSAO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use o formato 1.2.3 (recebi: $VERSAO)."
+            exit 1
+          fi
+          echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: conferir
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run android:sync
+
+      # Com a chave de envio cadastrada (docs/PLAY-STORE.md), o APK sai assinado como versão de release.
+      # Sem ela, sai o APK de debug, que também instala no celular.
+      - name: Gerar o APK
+        working-directory: android
+        env:
+          VERSION_NAME: ${{ needs.conferir.outputs.versao }}
+          VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/chave-envio.jks"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/chave-envio.jks"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Autenticador-Android.apk"
+            rm -f "$RUNNER_TEMP/chave-envio.jks"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Autenticador-Android.apk"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Autenticador-Android.apk
+
+  desktop:
+    needs: conferir
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            alvo: linux
+          - os: windows-latest
+            alvo: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Usar o número da versão
+        run: npm version "${{ needs.conferir.outputs.versao }}" --no-git-tag-version --allow-same-version
+      - run: npm run desktop:${{ matrix.alvo }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.alvo }}
+          path: |
+            dist/Autenticador-Linux.AppImage
+            dist/Autenticador-Linux.deb
+            dist/Autenticador-Windows-Instalador.exe
+            dist/Autenticador-Windows-Portatil.exe
+          if-no-files-found: ignore
+
+  publicar:
+    needs: [conferir, android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: arquivos
+          merge-multiple: true
+      - name: Criar a versão em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSAO: ${{ needs.conferir.outputs.versao }}
+        run: |
+          ls -la arquivos
+          gh release create "v$VERSAO" arquivos/* \
+            --target "$GITHUB_SHA" \
+            --title "Autenticador $VERSAO" \
+            --latest \
+            --notes "Versão oficial $VERSAO do Autenticador ZinidTech.
+
+          | Plataforma | Arquivo |
+          |---|---|
+          | Windows (instalador) | Autenticador-Windows-Instalador.exe |
+          | Windows (sem instalar) | Autenticador-Windows-Portatil.exe |
+          | Linux (qualquer distribuição) | Autenticador-Linux.AppImage |
+          | Linux (Debian, Ubuntu, Mint) | Autenticador-Linux.deb |
+          | Android | Autenticador-Android.apk |
+
+          No Android, permita instalar apps desta fonte quando o celular pedir. No Windows, o aviso do SmartScreen aparece porque o app ainda não tem assinatura de código; clique em Mais informações e depois em Executar assim mesmo."

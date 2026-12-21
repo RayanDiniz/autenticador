@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Autenticador da ZinidTech: códigos de verificação em duas etapas (TOTP), guardados cifrados no aparelho, sem internet.">
+  <title>Autenticador ZinidTech</title>
+  <link rel="icon" href="./icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/zt-apps.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- Tela de bloqueio (PIN) e de erro ao abrir o cofre -->
+  <section class="bloqueio" id="bloqueio" hidden aria-labelledby="bloqueio-titulo">
+    <img class="bloqueio-icone" src="./icone.svg" alt="">
+    <h1 id="bloqueio-titulo">Autenticador<span class="zt-ponto">.</span></h1>
+    <p class="zt-apoio" id="bloqueio-texto">Digite seu PIN para ver os códigos.</p>
+    <form id="form-bloqueio" class="bloqueio-form" autocomplete="off">
+      <input class="zt-campo campo-pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN ou senha" placeholder="PIN ou senha" maxlength="128">
+      <button class="zt-botao zt-botao--principal" id="desbloquear" type="submit">Desbloquear</button>
+    </form>
+    <p class="erro" id="bloqueio-erro" role="alert"></p>
+    <div class="bloqueio-acoes" id="bloqueio-acoes">
+      <button class="zt-botao zt-botao--texto" id="trocar-teclado" type="button">Usar letras</button>
+      <button class="zt-botao zt-botao--texto" id="esqueci" type="button">Esqueci o PIN</button>
+    </div>
+    <div class="bloqueio-acoes" id="erro-acoes" hidden>
+      <button class="zt-botao zt-botao--principal" id="erro-restaurar" type="button">Restaurar backup</button>
+      <button class="zt-botao zt-botao--texto" id="erro-apagar" type="button">Apagar e começar de novo</button>
+    </div>
+  </section>
+
+  <!-- Tela principal -->
+  <div class="zt-app" id="principal" hidden>
+    <header class="zt-barra">
+      <h1>Autenticador<span class="zt-ponto">.</span></h1>
+      <button class="zt-icone-botao" id="bloquear-agora" type="button" aria-label="Bloquear agora" hidden></button>
+      <button class="zt-icone-botao" id="abrir-opcoes" type="button" aria-label="Opções"></button>
+    </header>
+    <main class="zt-conteudo" id="conteudo">
+      <div class="zt-busca" id="caixa-busca" hidden>
+        <span id="icone-busca"></span>
+        <input class="zt-campo" id="busca" type="search" placeholder="Buscar conta" aria-label="Buscar conta" autocomplete="off">
+      </div>
+      <div class="zt-cartao lembrete" id="lembrete-backup" hidden>
+        <strong>Faça um backup das contas</strong>
+        <p class="zt-apoio">Se o celular for perdido ou formatado, os códigos vão junto. O backup é um arquivo cifrado com uma senha sua.</p>
+        <div class="lembrete-acoes">
+          <button class="zt-botao zt-botao--principal" id="lembrete-fazer" type="button">Fazer backup</button>
+          <button class="zt-botao zt-botao--texto" id="lembrete-depois" type="button">Agora não</button>
+        </div>
+      </div>
+      <ul class="zt-lista" id="lista" aria-label="Contas"></ul>
+      <p class="zt-apoio sem-resultado" id="sem-resultado" hidden>Nenhuma conta com esse nome.</p>
+      <div class="zt-vazio" id="vazio" hidden>
+        <img src="./icone.svg" alt="">
+        <strong>Nenhuma conta ainda</strong>
+        <p>Toque em <b>+</b> e leia o QR code que o site mostra quando você ativa a verificação em duas etapas.</p>
+      </div>
+    </main>
+    <button class="zt-fab" id="adicionar" type="button" aria-label="Adicionar conta"></button>
+  </div>
+
+  <!-- Adicionar conta: escolher o jeito -->
+  <section class="zt-folha" id="folha-adicionar" hidden role="dialog" aria-modal="true" aria-labelledby="adicionar-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="adicionar-titulo">Adicionar conta</h2>
+    </header>
+    <div class="folha-corpo">
+      <button class="opcao" id="opcao-camera" type="button">
+        <span class="opcao-icone" data-icone="qr"></span>
+        <span><strong>Ler QR code</strong><small>Aponte a câmera para o QR code do site</small></span>
+      </button>
+      <button class="opcao" id="opcao-imagem" type="button">
+        <span class="opcao-icone" data-icone="imagem"></span>
+        <span><strong>Abrir imagem do QR code</strong><small>Um print ou foto que já está no aparelho</small></span>
+      </button>
+      <button class="opcao" id="opcao-digitar" type="button">
+        <span class="opcao-icone" data-icone="teclado"></span>
+        <span><strong>Digitar a chave</strong><small>Quando o site mostra uma chave em vez do QR</small></span>
+      </button>
+      <p class="zt-apoio dica-folha">Vindo do Google Authenticator? Lá, abra <b>Transferir contas</b> e <b>Exportar contas</b>, e leia aqui o QR code que ele mostrar.</p>
+      <p class="zt-apoio dica-folha" id="dica-colar" hidden>No computador, você também pode copiar a imagem do QR code e colar aqui com Ctrl+V.</p>
+    </div>
+  </section>
+
+  <!-- Leitor de QR code -->
+  <section class="zt-folha folha-scanner" id="folha-scanner" hidden role="dialog" aria-modal="true" aria-labelledby="scanner-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="scanner-titulo">Ler QR code</h2>
+    </header>
+    <div class="visor" id="visor">
+      <video id="video" playsinline muted autoplay aria-label="Imagem da câmera"></video>
+      <div class="moldura-qr" aria-hidden="true"><span></span></div>
+      <div class="sem-camera" id="sem-camera" hidden>
+        <strong id="sem-camera-titulo">Sem acesso à câmera</strong>
+        <p id="sem-camera-texto">Permita o acesso à câmera para ler o QR code.</p>
+        <div class="acoes">
+          <button class="zt-botao zt-botao--principal" id="tentar-camera" type="button">Tentar de novo</button>
+          <button class="zt-botao" id="sem-camera-digitar" type="button">Digitar a chave</button>
+        </div>
+      </div>
+    </div>
+    <p class="dica">Aponte para o QR code. Ele é lido sozinho.</p>
+    <div class="scanner-rodape">
+      <button class="zt-botao" id="scanner-imagem" type="button">Abrir imagem</button>
+      <button class="zt-icone-botao" id="lanterna" type="button" aria-label="Lanterna" aria-pressed="false" hidden></button>
+    </div>
+  </section>
+
+  <!-- Conta: adicionar à mão ou editar -->
+  <section class="zt-folha" id="folha-conta" hidden role="dialog" aria-modal="true" aria-labelledby="conta-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="conta-titulo">Digitar a chave</h2>
+    </header>
+    <form class="folha-corpo formulario" id="form-conta" autocomplete="off" novalidate>
+      <label>Site ou serviço
+        <input class="zt-campo" id="campo-emissor" maxlength="80" placeholder="Ex.: GitHub" autocapitalize="words">
+      </label>
+      <label>Conta
+        <input class="zt-campo" id="campo-conta" maxlength="120" placeholder="Ex.: seu@email.com" autocapitalize="off" spellcheck="false">
+      </label>
+      <div id="grupo-chave">
+        <label>Chave secreta
+          <input class="zt-campo campo-chave" id="campo-chave" placeholder="Ex.: JBSW Y3DP EHPK 3PXP" autocapitalize="characters" spellcheck="false" autocomplete="off">
+        </label>
+        <details class="avancado">
+          <summary>Opções avançadas</summary>
+          <div class="avancado-grade">
+            <label>Tipo
+              <select class="zt-campo" id="campo-tipo">
+                <option value="totp">Por tempo (TOTP)</option>
+                <option value="hotp">Por contador (HOTP)</option>
+              </select>
+            </label>
+            <label>Algoritmo
+              <select class="zt-campo" id="campo-algoritmo">
+                <option>SHA1</option><option>SHA256</option><option>SHA512</option>
+              </select>
+            </label>
+            <label>Dígitos
+              <select class="zt-campo" id="campo-digitos">
+                <option>6</option><option>7</option><option>8</option>
+              </select>
+            </label>
+            <label id="rotulo-periodo">Troca a cada (s)
+              <input class="zt-campo" id="campo-periodo" inputmode="numeric" value="30" maxlength="3">
+            </label>
+            <label id="rotulo-contador" hidden>Contador
+              <input class="zt-campo" id="campo-contador" inputmode="numeric" value="0" maxlength="15">
+            </label>
+          </div>
+        </details>
+      </div>
+      <p class="erro" id="conta-erro" role="alert"></p>
+      <div class="folha-rodape">
+        <button class="zt-botao zt-botao--principal" id="salvar-conta" type="submit">Adicionar</button>
+        <button class="zt-botao zt-botao--texto perigo" id="apagar-conta" type="button" hidden>Apagar conta</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Opções -->
+  <section class="zt-folha" id="folha-opcoes" hidden role="dialog" aria-modal="true" aria-labelledby="opcoes-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="opcoes-titulo">Opções</h2>
+    </header>
+    <div class="folha-corpo">
+      <p class="zt-rotulo">Proteção</p>
+      <div class="linhas">
+        <button class="linha" id="op-criar-pin" type="button"><strong>Criar PIN de acesso</strong><small>O app pede o PIN ao abrir. Sem ele, ninguém vê seus códigos.</small></button>
+        <button class="linha" id="op-trocar-pin" type="button"><strong>Trocar PIN</strong></button>
+        <button class="linha" id="op-tirar-pin" type="button"><strong>Tirar PIN</strong><small>O app volta a abrir direto.</small></button>
+      </div>
+      <p class="zt-rotulo">Backup</p>
+      <div class="linhas">
+        <button class="linha" id="op-backup" type="button"><strong>Fazer backup</strong><small id="info-backup">Arquivo cifrado com uma senha sua, para levar as contas a outro aparelho.</small></button>
+        <button class="linha" id="op-restaurar" type="button"><strong>Restaurar backup</strong><small>Junta as contas do arquivo com as que já estão aqui.</small></button>
+        <button class="linha" id="op-google" type="button"><strong>Trazer do Google Authenticator</strong><small>Lê o QR code de transferência dele.</small></button>
+      </div>
+      <p class="zt-rotulo">Sobre</p>
+      <div class="linhas">
+        <a class="linha" href="./politica-de-privacidade.html"><strong>Política de privacidade</strong></a>
+        <div class="linha sobre"><strong>Autenticador 1.0.0</strong><small>Feito pela ZinidTech. Funciona sem internet: as contas ficam só neste aparelho, cifradas.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diálogo genérico: confirmar e pedir PIN ou senha -->
+  <section class="zt-folha" id="dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" id="dialogo-fechar" aria-label="Fechar"></button>
+      <h2 id="dialogo-titulo"></h2>
+    </header>
+    <form class="folha-corpo formulario" id="dialogo-form" autocomplete="off" novalidate>
+      <div id="dialogo-texto" class="dialogo-texto"></div>
+      <div id="dialogo-campos" class="formulario"></div>
+      <p class="erro" id="dialogo-erro" role="alert"></p>
+      <div class="folha-rodape">
+        <button class="zt-botao zt-botao--principal" id="dialogo-ok" type="submit">OK</button>
+        <button class="zt-botao zt-botao--texto" id="dialogo-cancelar" type="button">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <script src="./js/zt-comum.js"></script>
+  <script src="./js/vendor/jsQR.js"></script>
+  <script src="./js/otp.js"></script>
+  <script src="./js/cofre.js"></script>
+  <script src="./js/migracao.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

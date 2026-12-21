@@ -1,0 +1,80 @@
+name: APK Android (debug)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    # O Android SDK já vem instalado na máquina do GitHub (ANDROID_HOME).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # para criar a pré-release de teste com o APK
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes
+        run: npm test
+
+      - name: Copiar o site para o projeto Android
+        run: npm run android:sync
+
+      - name: Gerar o APK de debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      # Confere que a versão da loja (AAB de release) compila e assina, com uma chave
+      # descartável criada aqui. A chave de verdade só é usada em "AAB para a Play Store".
+      - name: Conferir a versão da loja com uma chave descartável
+        working-directory: android
+        run: |
+          SENHA="$(openssl rand -hex 16)"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/teste.jks" -alias teste \
+            -keyalg RSA -keysize 2048 -validity 1 -storepass "$SENHA" -keypass "$SENHA" \
+            -dname "CN=Teste"
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/teste.jks" ANDROID_KEYSTORE_PASSWORD="$SENHA" \
+            ANDROID_KEY_ALIAS=teste ANDROID_KEY_PASSWORD="$SENHA" VERSION_CODE=2 \
+            ./gradlew bundleRelease --no-daemon
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tee /tmp/assinatura.txt
+          grep -q "jar verified" /tmp/assinatura.txt
+          rm -f "$RUNNER_TEMP/teste.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autenticador-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Em cada push na main, o APK vira uma pré-release de teste,
+      # que dá para baixar direto no celular, sem login, na página Releases.
+      - name: Publicar o APK numa pré-release de teste
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          TAG="teste-$NUMERO"
+          APK="autenticador-$TAG.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          gh release create "$TAG" "$APK" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Autenticador (teste $NUMERO)" \
+            --notes "APK de debug para testar no celular, gerado do commit $GITHUB_SHA. Não é a versão da Play Store. No Android, permita instalar apps desta fonte quando o celular pedir."
