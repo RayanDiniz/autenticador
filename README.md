@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Android.apk"><img src="https://img.shields.io/badge/Android-baixar%20APK-101114?style=flat-square&logo=android&logoColor=3DDC84" alt="Android"></a>
+  <a href="https://github.com/RayanDiniz/autenticador/releases/download/teste-atual/Autenticador-Android-teste.apk"><img src="https://img.shields.io/badge/Android-baixar%20APK-101114?style=flat-square&logo=android&logoColor=3DDC84" alt="Android"></a>
   <a href="https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Windows-Instalador.exe"><img src="https://img.shields.io/badge/Windows-baixar-101114?style=flat-square&logo=windows&logoColor=white" alt="Windows"></a>
   <a href="https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Linux.AppImage"><img src="https://img.shields.io/badge/Linux-baixar-101114?style=flat-square&logo=linux&logoColor=white" alt="Linux"></a>
 </p>
@@ -27,9 +27,12 @@ e as versões antigas continuam na **[lista de versões](https://github.com/Raya
 | Plataforma | Download |
 |---|---|
 | 🌐 Web | [atendimentoelo.netlify.app](https://atendimentoelo.netlify.app), depois do merge desta versão |
-| 🤖 Android | [Autenticador-Android.apk](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Android.apk) |
+| 🤖 Android | [APK de teste mais novo](https://github.com/RayanDiniz/autenticador/releases/download/teste-atual/Autenticador-Android-teste.apk) |
 | 🪟 Windows | [Instalador](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Windows-Instalador.exe) · [Portátil, sem instalar](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Windows-Portatil.exe) |
 | 🐧 Linux | [AppImage](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Linux.AppImage) · [.deb (Debian, Ubuntu, Mint)](https://github.com/RayanDiniz/autenticador/releases/latest/download/Autenticador-Linux.deb) |
+
+O APK do Android é sempre o teste mais novo da `main` (atualizado a cada mudança, sem precisar lançar versão).
+Os instaláveis de Windows e Linux saem na versão oficial mais nova; veja [docs/VERSOES.md](docs/VERSOES.md).
 
 No Android, permita instalar apps desta fonte quando o celular pedir. No Windows, se aparecer o aviso do SmartScreen,
 clique em **Mais informações** e depois em **Executar assim mesmo**.
