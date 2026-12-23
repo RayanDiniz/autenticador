@@ -7,6 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Uma execução por vez na mesma branch, para o link fixo do APK não ser atualizado por duas ao mesmo tempo.
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   apk:
     # O Android SDK já vem instalado na máquina do GitHub (ANDROID_HOME).
@@ -78,3 +83,20 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Autenticador (teste $NUMERO)" \
             --notes "APK de debug para testar no celular, gerado do commit $GITHUB_SHA. Não é a versão da Play Store. No Android, permita instalar apps desta fonte quando o celular pedir."
+
+          # Link fixo para o README: o APK mais novo da main fica sempre em
+          # releases/download/teste-atual/Autenticador-Android-teste.apk (o arquivo é trocado a cada push).
+          FIXO="teste-atual"
+          ARQ="Autenticador-Android-teste.apk"
+          cp "$APK" "$ARQ"
+          NOTAS="APK de debug mais novo da main: teste $NUMERO, do commit $GITHUB_SHA. Este arquivo é trocado a cada mudança na main. Não é a versão da Play Store. No Android, permita instalar apps desta fonte quando o celular pedir."
+          if gh release view "$FIXO" >/dev/null 2>&1; then
+            gh release upload "$FIXO" "$ARQ" --clobber
+            gh release edit "$FIXO" --notes "$NOTAS"
+          else
+            gh release create "$FIXO" "$ARQ" \
+              --prerelease \
+              --target "$GITHUB_SHA" \
+              --title "Autenticador (teste mais recente)" \
+              --notes "$NOTAS"
+          fi
